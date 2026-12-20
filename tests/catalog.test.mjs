@@ -436,6 +436,13 @@ test('removing an established collection fails baseline validation',async t=>{
   await assert.rejects(loadCatalog({rootDir,baseDir,resolveSources:true,request}),/stable identity was removed/);
 });
 
+test('an unresolved baseline collection can be removed',async t=>{
+  const rootDir=await root(t),baseDir=await root(t);
+  await mkdir(path.join(rootDir,'collections'),{recursive:true});
+  await writeSubmission(baseDir);
+  await assert.doesNotReject(loadCatalog({rootDir,baseDir,resolveSources:true,request:()=>{throw new Error('GitHub repository data could not be read');}}));
+});
+
 test('first submissions permit an empty baseline while the current source directory stays required',async t=>{
   const rootDir=await root(t),baseDir=await root(t);
   await rm(path.join(baseDir,'collections'),{recursive:true});

@@ -4,7 +4,7 @@ Review existing paid search campaigns and prepare one evidence-backed change for
 
 ## Overview
 
-Qonvert Marketing AI maintains six open Agent Skills for campaign review, conversion tracking, acquisition, SEO, and connecting marketing sources. The paid search workflow uses spend, recorded conversions, and search terms to prepare a specific recommendation for human review.
+Qonvert Marketing AI maintains five open Agent Skills for Google Ads, Yandex Direct, Google Analytics 4, Google Search Console, and Yandex Metrica. The paid search workflow uses spend, recorded conversions, and search terms to prepare a specific recommendation for human review.
 
 ## Scenarios
 
@@ -15,11 +15,11 @@ Qonvert Marketing AI maintains six open Agent Skills for campaign review, conver
 
 ## Usage
 
-Load Review existing ad performance in a compatible assistant. Provide a sanitized report with one campaign, one conversion goal, and a complete date range. For a synthetic first run, use a search term that spent $84 over 30 days with zero recorded bookings, then ask for one proposed exclusion and its review criteria. For live data, follow Connect Qonvert, sign in with OAuth, and grant access to the relevant source.
+Load the Google Ads Agent Skill in a compatible assistant. Start with the [synthetic hotel audit and CSV](https://qonvert.ai/en/blog/google-ads-mcp-for-claude?utm_source=skills_hub&utm_medium=directory&utm_campaign=google_ads_mcp&utm_content=sample_audit), then ask for one search-term exclusion to review. To review an existing account, start a Qonvert trial and authorize the intended Google Ads account with Qonvert Connect.
 
 ## Skills
 
-- [Qonvert Marketing Skills](https://github.com/Qonvert-Marketing-AI/qonvert-marketing-skills/tree/859667936a715f7b904becb355f3ade3c4a0ca21/skills)
+- [Qonvert Marketing Skills](https://github.com/Qonvert-Marketing-AI/qonvert-marketing-skills/tree/main/skills)
 
 ## Source
 
