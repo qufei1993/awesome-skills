@@ -141,11 +141,14 @@ function canonical(value) {
   if (plain(value)) return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;
   return JSON.stringify(value);
 }
-function checkBase(records, base) {
+function checkBase(records, base, { allowIncompleteRemoval = false } = {}) {
   const current = new Map(records.map(record => [record.document.id,record]));
   for (const previous of base) {
     const old=previous.document, next=old.id ? current.get(old.id) : records.find(r=>r.document.slug === old.slug);
-    if (!next) fail(previous.file,'id','stable identity was removed; archive existing collections instead');
+    if (!next) {
+      if (allowIncompleteRemoval && !previous.complete) continue;
+      fail(previous.file,'id','stable identity was removed; archive existing collections instead');
+    }
     const data=next.document;
     for (const field of ['slug','createdAt']) if (old[field] !== undefined && old[field] !== data[field]) fail(next.file,field,'must preserve the existing stable identity');
     if (!previous.complete) continue;
@@ -223,7 +226,7 @@ function applySubmissionPresentation(record, data) {
   delete data.localizations;
   return record.language;
 }
-async function readCatalog(rootDir, mode, {allowMissingCollections=false,resolveSources=false,previousRecords=new Map(),previousAssetHashes=new Map(),reviewApproval,request,previousTrusted=false}={}) {
+async function readCatalog(rootDir, mode, {allowMissingCollections=false,resolveSources=false,previousRecords=new Map(),previousAssetHashes=new Map(),reviewApproval,request,previousTrusted=false,tolerateSourceErrors=false}={}) {
   const collectionDir=path.join(rootDir,'collections');
   let entries;
   try {entries=await readdir(collectionDir,{withFileTypes:true});}
@@ -265,7 +268,13 @@ async function readCatalog(rootDir, mode, {allowMissingCollections=false,resolve
     if (!resolveSources) {records.push(record); continue;}
     const inputs=await collectionInputs({rootDir,directory,record});
     const previous=previousRecords.get(entry.name);
-    const parsed=await resolveSubmission(record,{rootDir,...inputs,previous,request});
+    let parsed;
+    try { parsed=await resolveSubmission(record,{rootDir,...inputs,previous,request}); }
+    catch (error) {
+      if (!tolerateSourceErrors) throw error;
+      records.push({...record,sourceError:error.message});
+      continue;
+    }
     const data=parsed.document;
     const baseLanguage=applySubmissionPresentation(record,data);
     if (data.slug !== entry.name || data.category !== entry.category) fail(filename,'identity','must match its collection directory');
@@ -318,14 +327,14 @@ export async function loadCatalog({rootDir,mode='submission',baseDir,resolveSour
   const options={resolveSources,previousRecords,previousAssetHashes:previousRecords.assetHashes ?? new Map(),reviewApproval,request,previousTrusted};
   let base;
   if (baseDir) {
-    base=await readCatalog(path.resolve(baseDir),'submission',{...options,reviewApproval:undefined,allowMissingCollections:true});
+    base=await readCatalog(path.resolve(baseDir),'submission',{...options,reviewApproval:undefined,allowMissingCollections:true,tolerateSourceErrors:true});
     if (resolveSources) for (const record of base) if (record.complete) {
       previousRecords.set(record.document.slug,record.document);
       if (record.asset) options.previousAssetHashes.set(record.document.slug,digest(record.asset.bytes));
     }
   }
   const records=await readCatalog(path.resolve(rootDir),mode === 'publish' ? 'production' : mode,options);
-  if (base) checkBase(records,base);
+  if (base) checkBase(records,base,{allowIncompleteRemoval:resolveSources});
   if (resolveSources) {
     await mkdir(path.join(rootDir,'dist'),{recursive:true});
     const state=path.join(rootDir,'dist/generated-catalog.json');
