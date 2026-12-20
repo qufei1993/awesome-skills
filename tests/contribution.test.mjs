@@ -167,7 +167,7 @@ test('real README checks permit a legal two-scenario edit in a temporary checkou
   }
   const env={...process.env}; delete env.NODE_TEST_CONTEXT;
   const {stdout}=await promisify(execFile)(process.execPath,['--test','--test-name-pattern','^real bilingual collection READMEs remain valid inputs for the contribution parser$','tests/contribution.test.mjs'],{cwd:directory,env});
-  assert.match(stdout,/# fail 0/);
+  assert.match(stdout,/\bfail\s+0\b/);
 });
 
 test('parses a short contribution without inventing maintenance or per-Skill fields', async () => {
